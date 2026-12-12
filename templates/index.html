@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ad Copy Generator</title>
+<style>
+:root{--bg:#eef1f7;--card:#fff;--ink:#17213a;--accent:#2440c8;--mark:#ffd84d}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Trebuchet MS",sans-serif}
+main{max-width:1000px;margin:auto;padding:24px;display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
+h1{grid-column:1/-1;margin:0}
+form,article{background:var(--card);padding:18px;border-radius:8px}
+label{display:block;margin-bottom:10px}
+input,select,textarea{box-sizing:border-box;width:100%;padding:8px;font:inherit}
+button{background:var(--accent);color:#fff;border:0;padding:10px 18px;border-radius:6px;font:inherit}
+article{margin-bottom:14px;overflow-wrap:anywhere}
+h3{color:var(--accent);margin:4px 0}
+.score{background:var(--mark);padding:2px 8px}
+</style></head><body><main>
+<h1>Ad Copy Generator</h1>
+<form method="post">
+<label>Product name <input name="product" required value="{{ form.get('product','') }}"></label>
+<label>Platform <select name="platform">{% for p in platforms %}<option value="{{p}}" {{ 'selected' if form.get('platform')==p }}>{{ p.replace('_',' ').title() }}</option>{% endfor %}</select></label>
+<label>Main benefit <input name="benefit" placeholder="Career Growth" value="{{ form.get('benefit','') }}"></label>
+<label>Problem it solves <input name="problem" placeholder="Slow Progress" value="{{ form.get('problem','') }}"></label>
+<label>Keywords <input name="keywords" value="{{ form.get('keywords','') }}"></label>
+<label>Discount % (only if real) <input name="discount" type="number" min="1" max="99" value="{{ form.get('discount','') }}"></label>
+<label>Competitor ad text (optional) <textarea name="competitor">{{ form.get('competitor','') }}</textarea></label>
+<button>Generate ads</button>
+</form>
+<section>
+{% if error %}<p>{{ error }}</p>{% elif not ads %}<p>Fill in your product to see three variants.</p>{% endif %}
+{% for ad in ads %}<article>
+<span class="score">Score {{ ad.score }}/95</span>
+{% for h in ad.headlines %}<h3>{{ h }} <small>({{ h|length }})</small></h3>{% endfor %}
+{% for d in ad.descriptions %}<p>{{ d }} <small>({{ d|length }})</small></p>{% endfor %}
+<p><b>CTA:</b> {{ ad.cta }}</p>
+<p><small>Triggers: {{ ad.triggers.keys()|join(', ') or 'none' }}</small></p>
+<ul>{% for s in ad.suggestions %}<li>{{ s }}</li>{% endfor %}</ul>
+</article>{% endfor %}
+{% if rival %}<article><h3>Competitor analysis</h3>
+<p>Keywords: {{ rival['keywords']|join(', ') }}</p>
+<p>Triggers: {{ rival['triggers'].keys()|join(', ') or 'none' }}</p>
+<p>Score: {{ rival['score'] }}/95</p></article>{% endif %}
+</section></main></body></html>
